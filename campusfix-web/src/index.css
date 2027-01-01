@@ -1,0 +1,94 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/instrument-sans';
+
+:root {
+  color-scheme: light;
+  --bg: #f3f6f5;
+  --surface: #ffffff;
+  --sunken: #e9eeec;
+  --line: #d3dcd9;
+  --field: #7b8b87;
+  --ink: #11242b;
+  --muted: #50636a;
+  --brand: #0b6f66;
+  --brand-hover: #085a53;
+  --brand-soft: #dcefec;
+  --on-brand: #ffffff;
+  --danger: #b3261e;
+  --danger-soft: #fbe9e7;
+  --st-new: #f47230;
+  --st-assigned: #257de0;
+  --st-progress: #f2a600;
+  --st-resolved: #00b894;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0c171d;
+  --surface: #13202b;
+  --sunken: #1b2b37;
+  --line: #2a3d4a;
+  --field: #6d828f;
+  --ink: #e8f0ef;
+  --muted: #a3b5ba;
+  --brand: #4fc4b5;
+  --brand-hover: #77d6ca;
+  --brand-soft: #173a3b;
+  --on-brand: #07211e;
+  --danger: #ff9a90;
+  --danger-soft: #3c1f20;
+  --st-new: #e76624;
+  --st-assigned: #338ced;
+  --st-progress: #d28e05;
+  --st-resolved: #00a888;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-soft: var(--brand-soft);
+  --color-on-brand: var(--on-brand);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-st-new: var(--st-new);
+  --color-st-assigned: var(--st-assigned);
+  --color-st-progress: var(--st-progress);
+  --color-st-resolved: var(--st-resolved);
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html { background: var(--bg); }
+  body { min-height: 100dvh; background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; }
+  button:not(:disabled), select:not(:disabled), summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+}
+
+@layer components {
+  .field {
+    @apply w-full rounded-md border border-field bg-surface px-3 py-2.5 text-base text-ink transition-colors placeholder:text-muted focus:border-brand disabled:opacity-60;
+  }
+  .field[aria-invalid='true'] { border-color: var(--danger); }
+  .panel { @apply rounded-lg border border-line bg-surface; }
+}
+
+/* Slow light behind the campus plan on the landing and login pages */
+.glow { position: absolute; border-radius: 9999px; filter: blur(90px); opacity: 0.35; animation: drift 24s ease-in-out infinite alternate; }
+.glow-2 { animation-duration: 31s; animation-direction: alternate-reverse; }
+@keyframes drift { to { transform: translate(9%, 12%) scale(1.15); } }
+
+.walk { stroke-dasharray: 5 9; animation: walk 3s linear infinite; }
+@keyframes walk { to { stroke-dashoffset: -28; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
