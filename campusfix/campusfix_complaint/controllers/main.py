@@ -1,156 +1,137 @@
 from odoo import http
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.http import request
 
 
 class CampusFixApi(http.Controller):
 
-    @http.route('/campusfix/api/stats', type='http', auth='user',
-                methods=['GET'], readonly=True)
-    def stats(self):
-        groups = request.env['campusfix.complaint']._read_group([], ['state'], ['__count'])
-        return request.make_json_response({state: count for state, count in groups})
+    # ---- Shared helpers ----
 
-    # ---- NEW: WEBSITE ROUTES ----
+    def _get_visible_complaint(self, complaint_id):
+        """Return the complaint if the current user may see it, else an empty
+        recordset. The access rules decide; resolved complaints are public."""
+        complaint = request.env['campusfix.complaint'].browse(complaint_id).exists()
+        if not complaint or complaint.has_access('read'):
+            return complaint
+        complaint_sudo = complaint.sudo()
+        return complaint_sudo if complaint_sudo.state == 'resolved' else complaint.browse()
+
+    def _website_index_context(self, error=False, submitted=False):
+        """Shared context for website_index so every render (success or
+        validation error) passes the same keys the template expects."""
+        # sudo: visitors only get totals and already resolved complaints
+        complaint_sudo = request.env['campusfix.complaint'].sudo()
+        stats = complaint_sudo._read_group([], ['state'], ['__count'])
+        return {
+            'stats': dict(stats),
+            'complaints': complaint_sudo.search(
+                [('state', '=', 'resolved')], limit=10, order='id desc'),
+            'categories': request.env['campusfix.category'].sudo().search([], order='name'),
+            'error': error,
+            'submitted': submitted,
+        }
+
+    def _prepare_complaint_vals(self, post, category):
+        """Validate submitted values. Returns (vals, error message)."""
+        subject = (post.get('subject') or '').strip()
+        description = (post.get('description') or '').strip()
+        location = (post.get('location') or '').strip()
+        if len(subject) < 5:
+            return None, 'Subject must be at least 5 characters.'
+        if not description:
+            return None, 'Description is required.'
+        if not category:
+            return None, 'Please select a valid category.'
+        if not location:
+            return None, 'Location is required.'
+        # Only these values come from the client; the model sets the rest
+        return {
+            'subject': subject,
+            'description': description,
+            'category_id': category.id,
+            'location': location,
+            'requester_id': request.env.uid,
+        }, None
+
+    # ---- Website pages ----
 
     @http.route('/campusfix', type='http', auth='public', website=True)
     def website_index(self, **kw):
         """Public homepage - show complaint overview"""
-        return request.render('campusfix_complaint.website_index', self._website_index_context())
+        return request.render(
+            'campusfix_complaint.website_index',
+            self._website_index_context(submitted=bool(kw.get('submitted'))))
 
     @http.route('/campusfix/complaint/<int:complaint_id>', type='http', auth='public', website=True)
     def website_complaint_detail(self, complaint_id, **kw):
-        """Public detail page for single complaint"""
-        complaint = request.env['campusfix.complaint'].sudo().browse(complaint_id)
-
-        # Check if user has access
-        has_access = (
-            complaint.state == 'resolved' or
-            request.env.user.has_group('campusfix_complaint.group_admin') or
-            request.env.user.id == complaint.requester_id.id or
-            request.env.user.has_group('campusfix_complaint.group_staff')
-        )
-
-        if not has_access:
-            return request.redirect('/web/login')
-
-        categories = request.env['campusfix.category'].search([], order='name')
+        """Detail page for a single complaint"""
+        complaint = self._get_visible_complaint(complaint_id)
+        if not complaint:
+            if request.env.user._is_public():
+                return request.redirect('/web/login')
+            raise request.not_found()
         return request.render('campusfix_complaint.website_complaint_detail', {
             'complaint': complaint,
-            'categories': categories,
+            'can_resolve': (
+                complaint.state == 'in_progress'
+                and complaint.with_user(request.env.user).has_access('write')
+            ),
         })
-
-    def _website_index_context(self, error=False):
-        """Shared context for website_index so every render (success or
-        validation error) passes the same keys the template expects."""
-        stats = request.env['campusfix.complaint'].sudo()._read_group([], ['state'], ['__count'])
-        complaints = request.env['campusfix.complaint'].sudo().search(
-            [('state', '=', 'resolved')], limit=10, order='id desc')
-        return {
-            'stats': {state: count for state, count in stats},
-            'complaints': complaints,
-            'complaints_count': request.env['campusfix.complaint'].sudo().search_count(
-                [('state', '=', 'resolved')]),
-            'categories': request.env['campusfix.category'].sudo().search([], order='name'),
-            'error': error,
-        }
 
     @http.route('/campusfix/create_complaint', type='http', auth='public', website=True, methods=['POST'])
     def website_create_complaint(self, **post):
         """Create complaint via website form"""
-        # Validate subject (min 5 chars - same as model constraint)
-        subject = post.get('subject', '').strip()
-        if len(subject) < 5:
-            # Return error
+        category_id = post.get('category_id') or ''
+        # sudo: visitors have no access of their own to categories
+        category = request.env['campusfix.category'].sudo().browse(
+            int(category_id) if category_id.isdecimal() else []).exists()
+        vals, error = self._prepare_complaint_vals(post, category)
+        if error:
             return request.render('campusfix_complaint.website_index',
-                                   self._website_index_context('Subject must be at least 5 characters.'))
+                                  self._website_index_context(error))
 
-        # Validate category
-        try:
-            category_id = int(post.get('category_id', 0))
-        except (ValueError, TypeError):
-            return request.render('campusfix_complaint.website_index',
-                                   self._website_index_context('Please select a valid category.'))
-
-        category = request.env['campusfix.category'].browse(category_id)
-        if not category.exists():
-            return request.render('campusfix_complaint.website_index',
-                                   self._website_index_context('Invalid category selected.'))
-
-        # Validate location
-        location = post.get('location', '').strip()
-        if not location:
-            return request.render('campusfix_complaint.website_index',
-                                   self._website_index_context('Location is required.'))
-
-        # Create complaint using sudo (like model create does)
-        # This mirrors your model's create() method logic
-        is_admin = request.env.user.has_group('campusfix_complaint.group_admin')
-
-        vals = {
-            'subject': subject,
-            'description': post.get('description', '').strip(),
-            'category_id': category_id,
-            'location': location,
-            'state': 'new',
-            'requester_id': request.env.uid,  # Website user
-            'assigned_to': False,  # Will be assigned by admin
-            'priority': '1',  # Default Medium
-            'resolution_note': False,
-            'resolved_date': False,
-        }
-
-        # Never trust values sent by client (your model pattern)
-        if not is_admin:
-            vals['requester_id'] = request.env.uid
-            vals['state'] = 'new'
-            vals['assigned_to'] = False
-
-        # Use sequence like your model does
+        # sudo: visitors may submit but have no access of their own
         complaint = request.env['campusfix.complaint'].sudo().create(vals)
-
-        # Redirect to the new complaint detail page
-        return request.redirect(f'/campusfix/complaint/{complaint.id}')
+        if complaint.with_user(request.env.user).has_access('read'):
+            return request.redirect(f'/campusfix/complaint/{complaint.id}')
+        return request.redirect('/campusfix?submitted=1')
 
     @http.route('/campusfix/add_resolution/<int:complaint_id>', type='http', auth='user', website=True, methods=['POST'])
     def website_add_resolution(self, complaint_id, **post):
-        """Add resolution note (auth='user' - only logged-in)"""
-        complaint = request.env['campusfix.complaint'].sudo().browse(complaint_id)
-
-        # Check permissions
-        if not (request.env.user.has_group('campusfix_complaint.group_admin') or
-                request.env.user.has_group('campusfix_complaint.group_staff') or
-                request.env.user.id == complaint.requester_id.id):
-            return request.redirect('/web/login')
-
-        # Validate resolution note
-        resolution_note = post.get('resolution_note', '').strip()
-        if not resolution_note:
-            # Go back with error
-            return request.redirect(f'/campusfix/complaint/{complaint_id}')
-
-        # Reuse the model's own state machine instead of duplicating it here,
-        # so the same "must be in_progress" rule the backend enforces applies here too.
-        complaint.sudo().write({'resolution_note': resolution_note})
-        complaint.sudo().action_resolve()
-
+        """Add a resolution note and resolve (assigned staff or admin)"""
+        complaint = request.env['campusfix.complaint'].browse(complaint_id).exists()
+        if not complaint:
+            raise request.not_found()
+        resolution_note = (post.get('resolution_note') or '').strip()
+        if resolution_note:
+            # No sudo: the model and the access rules decide who may do this
+            complaint.write({'resolution_note': resolution_note})
+            complaint.action_resolve()
         return request.redirect(f'/campusfix/complaint/{complaint_id}')
 
-    # ---- NEW: API ROUTES FOR SEPARATE WEBSITE ----
+    # ---- JSON API ----
+
+    @http.route('/campusfix/api/stats', type='http', auth='user',
+                methods=['GET'], readonly=True)
+    def stats(self):
+        groups = request.env['campusfix.complaint']._read_group([], ['state'], ['__count'])
+        return request.make_json_response(dict(groups))
 
     @http.route('/campusfix/api/complaints', type='http', auth='public', methods=['GET'])
     def api_complaints_list(self, **kw):
         """API: List resolved complaints (public read access)"""
-        complaints = request.env['campusfix.complaint'].sudo().search([('state', '=', 'resolved')], limit=20)
+        # sudo: resolved complaints are public, limited to the fields below
+        complaints = request.env['campusfix.complaint'].sudo().search(
+            [('state', '=', 'resolved')], limit=20)
         return request.make_json_response({
             'complaints': [
                 {
                     'id': c.id,
                     'subject': c.subject,
                     'status': c.state,
-                    'category': c.category_id.name if c.category_id else '',
+                    'category': c.category_id.name,
                     'location': c.location,
-                    'created': c.create_date.isoformat() if c.create_date else '',
+                    'created': c.create_date.isoformat(),
                 }
                 for c in complaints
             ]
@@ -158,25 +139,17 @@ class CampusFixApi(http.Controller):
 
     @http.route('/campusfix/api/complaint', type='http', auth='public', methods=['POST'])
     def api_create_complaint(self, **kw):
-        """API: Create new complaint (public, with 5-char validation)"""
-        subject = kw.get('subject', '').strip()
-        category = kw.get('category', '').strip()
-        location = kw.get('location', '').strip()
+        """API: Create new complaint (public)"""
+        category_name = (kw.get('category') or '').strip()
+        # sudo: visitors have no access of their own to categories
+        category = request.env['campusfix.category'].sudo().search(
+            [('name', '=', category_name)], limit=1)
+        vals, error = self._prepare_complaint_vals(kw, category)
+        if error:
+            return request.make_json_response({'error': error}, status=400)
 
-        if len(subject) < 5:
-            return request.make_json_response({
-                'error': 'Subject must be at least 5 characters'
-            }, status=400)
-
-        cat_id = request.env['campusfix.category'].search([('name', '=', category)], limit=1).id or False
-
-        complaint = request.env['campusfix.complaint'].sudo().create({
-            'subject': subject,
-            'category_id': cat_id,
-            'location': location,
-            'state': 'new',
-        })
-
+        # sudo: visitors may submit but have no access of their own
+        complaint = request.env['campusfix.complaint'].sudo().create(vals)
         return request.make_json_response({
             'success': True,
             'complaint_id': complaint.id,
@@ -185,9 +158,9 @@ class CampusFixApi(http.Controller):
 
     @http.route('/campusfix/api/complaint/<int:complaint_id>', type='http', auth='user', methods=['GET'])
     def api_complaint_detail(self, complaint_id, **kw):
-        """API: Get single complaint detail (auth='user')"""
-        complaint = request.env['campusfix.complaint'].sudo().browse(complaint_id)
-        if not complaint.exists():
+        """API: Get single complaint detail (only if the user may see it)"""
+        complaint = self._get_visible_complaint(complaint_id)
+        if not complaint:
             return request.make_json_response({'error': 'Not found'}, status=404)
 
         return request.make_json_response({
@@ -195,38 +168,33 @@ class CampusFixApi(http.Controller):
             'subject': complaint.subject,
             'description': complaint.description or '',
             'status': complaint.state,
-            'category': complaint.category_id.name if complaint.category_id else '',
+            'category': complaint.category_id.name,
             'location': complaint.location,
-            'created': complaint.create_date.isoformat() if complaint.create_date else '',
+            'created': complaint.create_date.isoformat(),
             'resolution_note': complaint.resolution_note or '',
         })
 
     @http.route('/campusfix/api/resolution', type='http', auth='user', methods=['POST'])
     def api_add_resolution(self, **kw):
-        """API: Add resolution note (auth='user' - login required)"""
-        complaint_id = kw.get('complaint_id', '')
-        resolution_note = kw.get('resolution_note', '').strip()
-
-        if not complaint_id or not resolution_note:
+        """API: Add a resolution note and resolve (assigned staff or admin)"""
+        complaint_id = kw.get('complaint_id') or ''
+        resolution_note = (kw.get('resolution_note') or '').strip()
+        if not complaint_id.isdecimal() or not resolution_note:
             return request.make_json_response({
-                'error': 'Missing complaint_id or resolution_note'
+                'error': 'Missing or invalid complaint_id or resolution_note'
             }, status=400)
 
-        complaint = request.env['campusfix.complaint'].sudo().browse(int(complaint_id))
-        if not complaint.exists():
+        complaint = request.env['campusfix.complaint'].browse(int(complaint_id)).exists()
+        if not complaint:
             return request.make_json_response({'error': 'Complaint not found'}, status=404)
 
-        # Check permissions
-        if not (request.env.user.has_group('campusfix_complaint.group_admin') or
-                request.env.user.has_group('campusfix_complaint.group_staff') or
-                request.env.user.id == complaint.requester_id.id):
-            return request.make_json_response({
-                'error': 'Access denied'
-            }, status=403)
-
         try:
-            complaint.sudo().write({'resolution_note': resolution_note})
-            complaint.sudo().action_resolve()
+            # The savepoint undoes the note if resolving is refused
+            with request.env.cr.savepoint():
+                complaint.write({'resolution_note': resolution_note})
+                complaint.action_resolve()
+        except AccessError:
+            return request.make_json_response({'error': 'Access denied'}, status=403)
         except UserError as e:
             return request.make_json_response({'error': str(e)}, status=400)
 

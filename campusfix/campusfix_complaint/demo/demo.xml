@@ -1,43 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
-<odoo>
+<odoo noupdate="1">
     <!-- Demo data - only loads during initial install, skipped on upgrade -->
-    <record id="user_student" model="res.users" noupdate="True">
+    <record id="user_student" model="res.users" context="{'no_reset_password': True}">
         <field name="name">Student One</field>
         <field name="login">student@campusfix.test</field>
         <field name="password">campusfix-demo</field>
         <field name="group_ids" eval="[(4, ref('campusfix_complaint.group_student'))]"/>
     </record>
-    <record id="user_staff" model="res.users" noupdate="True">
+    <record id="user_student2" model="res.users" context="{'no_reset_password': True}">
+        <field name="name">Student Two</field>
+        <field name="login">student2@campusfix.test</field>
+        <field name="password">campusfix-demo</field>
+        <field name="group_ids" eval="[(4, ref('campusfix_complaint.group_student'))]"/>
+    </record>
+    <record id="user_staff" model="res.users" context="{'no_reset_password': True}">
         <field name="name">Staff Member</field>
         <field name="login">staff@campusfix.test</field>
         <field name="password">campusfix-demo</field>
         <field name="group_ids" eval="[(4, ref('campusfix_complaint.group_staff'))]"/>
     </record>
-    <record id="user_campus_admin" model="res.users" noupdate="True">
+    <record id="user_admin" model="res.users" context="{'no_reset_password': True}">
         <field name="name">Campus Admin</field>
         <field name="login">admin@campusfix.test</field>
         <field name="password">campusfix-demo</field>
         <field name="group_ids" eval="[(4, ref('campusfix_complaint.group_admin'))]"/>
     </record>
-    <record id="demo_fan" model="campusfix.complaint" noupdate="True">
+    <record id="demo_fan" model="campusfix.complaint">
         <field name="subject">Fan not working</field>
         <field name="description">The ceiling fan does not start.</field>
-        <field name="category_id" ref="category_electrical"/>
+        <field name="category_id" ref="cat_power"/>
         <field name="location">Room 101</field>
         <field name="requester_id" ref="user_student"/>
     </record>
-    <record id="demo_tap" model="campusfix.complaint" noupdate="True">
+    <record id="demo_tap" model="campusfix.complaint">
         <field name="subject">Leaking tap</field>
         <field name="description">The tap drips all day.</field>
-        <field name="category_id" ref="category_water"/>
+        <field name="category_id" ref="cat_water"/>
         <field name="location">Hostel A</field>
         <field name="requester_id" ref="user_student"/>
     </record>
-    <record id="demo_wifi" model="campusfix.complaint" noupdate="True">
+    <record id="demo_wifi" model="campusfix.complaint">
         <field name="subject">Wi-Fi keeps dropping</field>
         <field name="description">Connection drops every few minutes.</field>
-        <field name="category_id" ref="category_internet"/>
+        <field name="category_id" ref="cat_internet"/>
         <field name="location">Library</field>
-        <field name="requester_id" ref="user_student"/>
+        <field name="requester_id" ref="user_student2"/>
     </record>
 </odoo>

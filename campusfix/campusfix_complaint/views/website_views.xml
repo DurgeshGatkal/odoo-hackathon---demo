@@ -9,21 +9,24 @@
         </p>
 
         <p t-if="error" style="color: #c0392b; font-weight: bold;">
-            <t t-esc="error"/>
+            <t t-out="error"/>
+        </p>
+        <p t-if="submitted" style="color: #1e8449; font-weight: bold;">
+            Your complaint was submitted. Thank you!
         </p>
 
         <div style="margin-top: 2rem;">
             <strong>Total Complaints:</strong>
-            <span id="total" t-esc="sum(stats.values()) if stats else 0"/>
+            <span id="total" t-out="sum(stats.values()) if stats else 0"/>
             <br/>
             <strong>Open:</strong>
-            <span id="open" t-esc="stats.get('new', 0) if stats else 0"/>
+            <span id="open" t-out="stats.get('new', 0) if stats else 0"/>
             <br/>
             <strong>In Progress:</strong>
-            <span id="assigned" t-esc="(stats.get('assigned', 0) + stats.get('in_progress', 0)) if stats else 0"/>
+            <span id="assigned" t-out="(stats.get('assigned', 0) + stats.get('in_progress', 0)) if stats else 0"/>
             <br/>
             <strong>Resolved:</strong>
-            <span id="resolved" t-esc="stats.get('resolved', 0) if stats else 0"/>
+            <span id="resolved" t-out="stats.get('resolved', 0) if stats else 0"/>
         </div>
         <hr/>
 
@@ -33,9 +36,9 @@
                 <ul>
                     <li t-foreach="complaints" t-as="c">
                         <a t-attf-href="/campusfix/complaint/#{c.id}">
-                            <t t-esc="c.name"/> - <t t-esc="c.subject"/>
+                            <t t-out="c.name"/> - <t t-out="c.subject"/>
                         </a>
-                        (<t t-esc="c.category_id.name"/>, <t t-esc="c.location"/>)
+                        (<t t-out="c.category_id.name"/>, <t t-out="c.location"/>)
                     </li>
                 </ul>
             </div>
@@ -56,12 +59,12 @@
             </div>
             <div style="margin-bottom: 0.5rem;">
                 <label>Description</label><br/>
-                <textarea name="description" style="width: 100%;"/>
+                <textarea name="description" required="required" style="width: 100%;"/>
             </div>
             <div style="margin-bottom: 0.5rem;">
                 <label>Category</label><br/>
                 <select name="category_id" required="required">
-                    <option t-foreach="categories" t-as="cat" t-att-value="cat.id" t-esc="cat.name"/>
+                    <option t-foreach="categories" t-as="cat" t-att-value="cat.id" t-out="cat.name"/>
                 </select>
             </div>
             <div style="margin-bottom: 0.5rem;">
@@ -72,7 +75,7 @@
         </form>
 
         <p style="margin-top: 2rem; color: #666; font-size: 0.9rem;">
-            <a href="/web#action=complaint_action" style="color: #2c3e61;">
+            <a href="/odoo/action-campusfix_complaint.complaint_action" style="color: #2c3e61;">
                 View all complaints
             </a>
         </p>
@@ -80,18 +83,18 @@
 
     <template id="website_complaint_detail">
         <div style="padding: 2rem; background: #f8f9fa; border-radius: 8px; margin-bottom: 1rem;">
-            <strong>Subject:</strong> <span id="subject" t-esc="complaint.subject"/><br/>
-            <strong>Status:</strong> <span id="status" t-esc="dict(complaint._fields['state'].selection).get(complaint.state)"/><br/>
-            <strong>Category:</strong> <span id="category" t-esc="complaint.category_id.name"/><br/>
-            <strong>Location:</strong> <span id="location" t-esc="complaint.location"/><br/>
-            <strong>Created:</strong> <span id="created" t-esc="complaint.create_date"/><br/>
-            <strong>Description:</strong> <span id="description" t-esc="complaint.description"/><br/>
+            <strong>Subject:</strong> <span id="subject" t-out="complaint.subject"/><br/>
+            <strong>Status:</strong> <span id="status" t-out="dict(complaint._fields['state'].selection).get(complaint.state)"/><br/>
+            <strong>Category:</strong> <span id="category" t-out="complaint.category_id.name"/><br/>
+            <strong>Location:</strong> <span id="location" t-out="complaint.location"/><br/>
+            <strong>Created:</strong> <span id="created" t-out="complaint.create_date"/><br/>
+            <strong>Description:</strong> <span id="description" t-out="complaint.description"/><br/>
             <div t-if="complaint.resolution_note">
-                <strong>Resolution Note:</strong> <span id="resolution_note" t-esc="complaint.resolution_note"/>
+                <strong>Resolution Note:</strong> <span id="resolution_note" t-out="complaint.resolution_note"/>
             </div>
         </div>
 
-        <div t-if="complaint.state == 'in_progress' and not request.env.user._is_public()"
+        <div t-if="can_resolve"
              style="margin-bottom: 1rem;">
             <strong>Add Resolution Note</strong>
             <form t-attf-action="/campusfix/add_resolution/#{complaint.id}" method="post">
@@ -102,7 +105,7 @@
         </div>
 
         <p style="color: #666; font-size: 0.9rem;">
-            <a href="/web#action=complaint_action" style="color: #2c3e61;">
+            <a href="/odoo/action-campusfix_complaint.complaint_action" style="color: #2c3e61;">
                 Back to Complaint List
             </a>
         </p>

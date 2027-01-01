@@ -7,4 +7,22 @@
         <field name="padding">4</field>
         <field name="company_id" eval="False"/>
     </record>
+    <record id="cat_power" model="campusfix.category">
+        <field name="name">Electricity</field>
+    </record>
+    <record id="cat_water" model="campusfix.category">
+        <field name="name">Water</field>
+    </record>
+    <record id="cat_internet" model="campusfix.category">
+        <field name="name">Internet</field>
+    </record>
+    <record id="cat_lab" model="campusfix.category">
+        <field name="name">Computer Lab</field>
+    </record>
+    <record id="cat_furniture" model="campusfix.category">
+        <field name="name">Furniture</field>
+    </record>
+    <record id="cat_other" model="campusfix.category">
+        <field name="name">Other</field>
+    </record>
 </odoo>
