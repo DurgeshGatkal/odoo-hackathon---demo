@@ -63,13 +63,7 @@ We built it as practice for the Odoo Hackathon. It shows how to put a custom Rea
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    U([User]) --> V{Vercel}
-    V -->|pages| R[React website]
-    V -->|data requests| O[Odoo 20]
-    O --> D[(PostgreSQL)]
-```
+![Architecture diagram: the browser reaches React and Odoo through Vercel, and only Odoo reaches PostgreSQL](docs/images/architecture.svg)
 
 - **React** shows the screens. It never touches the database.
 - **Odoo** checks who is asking, what they may do and whether the data is valid.
@@ -79,31 +73,13 @@ Both parts share one web address, so the login cookie works without extra setup.
 
 ### What happens when staff resolve a complaint
 
-```mermaid
-sequenceDiagram
-    actor S as Staff
-    participant R as React
-    participant O as Odoo
-    participant D as PostgreSQL
-    S->>R: Writes a note, clicks Mark as resolved
-    R->>O: Save note, then action_resolve
-    O->>O: Check login, permission and stage
-    O->>D: Save note, status and date
-    O-->>R: Done, or the reason it was refused
-    R-->>S: Shows Resolved, or the message
-```
+![Sequence diagram: React sends the request, Odoo checks it, PostgreSQL saves it](docs/images/request-flow.svg)
 
 React uses Odoo's built-in JSON-RPC API and calls it as the logged-in user. Hiding a button is only for convenience: Odoo refuses a forbidden request even if it is sent without the website.
 
 ## User flow
 
-```mermaid
-flowchart LR
-    A[Student reports] --> N([New])
-    N -->|Admin picks staff| S([Assigned])
-    S -->|Staff start work| P([In progress])
-    P -->|Staff write the fix| F([Resolved])
-```
+![User flow diagram: New, Assigned, In progress, Resolved](docs/images/user-flow.svg)
 
 Each action works only from the stage before it. The student can follow the status and comment throughout.
 
@@ -124,13 +100,7 @@ The rules are in [`ir.access.csv`](campusfix/campusfix_complaint/security/ir.acc
 
 ## Data model
 
-```mermaid
-erDiagram
-    USER ||--o{ COMPLAINT : reports
-    USER |o--o{ COMPLAINT : "is assigned"
-    CATEGORY ||--o{ COMPLAINT : groups
-    COMPLAINT ||--o{ COMMENT : has
-```
+![Data model diagram: a complaint links to users, a category and comments](docs/images/data-model.svg)
 
 We wrote two models, `campusfix.complaint` and `campusfix.category`. Odoo provides users and comments.
 

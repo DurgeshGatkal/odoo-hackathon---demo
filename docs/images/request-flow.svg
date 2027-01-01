@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" font-family="Segoe UI, Helvetica, Arial, sans-serif"><title>Sequence: staff resolve a complaint through React, Odoo and PostgreSQL</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#12262b"/></marker></defs><rect width="960" height="470" rx="10" fill="#fff"/><line x1="100" y1="66" x2="100" y2="450" stroke="#7f8f8c" stroke-width="1.5" stroke-dasharray="3 4"/>
+<rect x="30" y="20" width="140" height="46" rx="8" fill="#eaeeed" stroke="#7f8f8c" stroke-width="1.5"/>
+<text x="100.0" y="49.0" font-size="17" text-anchor="middle" fill="#12262b" font-weight="600">Staff</text>
+<line x1="350" y1="66" x2="350" y2="450" stroke="#1f62c4" stroke-width="1.5" stroke-dasharray="3 4"/>
+<rect x="280" y="20" width="140" height="46" rx="8" fill="#dce8fb" stroke="#1f62c4" stroke-width="1.5"/>
+<text x="350.0" y="49.0" font-size="17" text-anchor="middle" fill="#12262b" font-weight="600">React</text>
+<line x1="610" y1="66" x2="610" y2="450" stroke="#0b6f66" stroke-width="1.5" stroke-dasharray="3 4"/>
+<rect x="540" y="20" width="140" height="46" rx="8" fill="#d6ece7" stroke="#0b6f66" stroke-width="1.5"/>
+<text x="610.0" y="49.0" font-size="17" text-anchor="middle" fill="#12262b" font-weight="600">Odoo</text>
+<line x1="860" y1="66" x2="860" y2="450" stroke="#93650a" stroke-width="1.5" stroke-dasharray="3 4"/>
+<rect x="790" y="20" width="140" height="46" rx="8" fill="#ffe7ae" stroke="#93650a" stroke-width="1.5"/>
+<text x="860.0" y="49.0" font-size="17" text-anchor="middle" fill="#12262b" font-weight="600">PostgreSQL</text>
+<polyline points="104,110 346,110" fill="none" stroke="#12262b" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="225.0" y="101" font-size="14" text-anchor="middle" fill="#12262b">writes a note, clicks Resolve</text>
+<polyline points="354,160 606,160" fill="none" stroke="#12262b" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="480.0" y="151" font-size="14" text-anchor="middle" fill="#12262b">save note, then action_resolve</text>
+<rect x="505" y="190" width="210" height="62" rx="8" fill="#ffffff" stroke="#7f8f8c" stroke-width="1.5"/>
+<text x="610.0" y="218.0" font-size="17" text-anchor="middle" fill="#12262b" font-weight="600">Odoo checks</text>
+<text x="610.0" y="239.0" font-size="14" text-anchor="middle" fill="#4b5f64">login, permission, stage</text>
+<polyline points="614,300 856,300" fill="none" stroke="#12262b" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="735.0" y="291" font-size="14" text-anchor="middle" fill="#12262b">save note, status, date</text>
+<polyline points="856,345 614,345" fill="none" stroke="#12262b" stroke-width="1.8" marker-end="url(#a)" stroke-dasharray="6 5"/>
+<text x="735.0" y="336" font-size="14" text-anchor="middle" fill="#12262b">saved</text>
+<polyline points="606,385 354,385" fill="none" stroke="#12262b" stroke-width="1.8" marker-end="url(#a)" stroke-dasharray="6 5"/>
+<text x="480.0" y="376" font-size="14" text-anchor="middle" fill="#12262b">done, or why it was refused</text>
+<polyline points="346,430 104,430" fill="none" stroke="#12262b" stroke-width="1.8" marker-end="url(#a)" stroke-dasharray="6 5"/>
+<text x="225.0" y="421" font-size="14" text-anchor="middle" fill="#12262b">shows the result</text></svg>

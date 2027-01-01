@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 290" width="960" height="290" role="img" font-family="Segoe UI, Helvetica, Arial, sans-serif"><title>Architecture: the browser reaches React and Odoo through Vercel, and only Odoo reaches PostgreSQL</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#12262b"/></marker></defs><rect width="960" height="290" rx="10" fill="#fff"/><rect x="30" y="110" width="130" height="70" rx="8" fill="#eaeeed" stroke="#7f8f8c" stroke-width="1.5"/>
+<text x="95.0" y="142.0" font-size="17" text-anchor="middle" fill="#12262b" font-weight="600">User</text>
+<text x="95.0" y="163.0" font-size="14" text-anchor="middle" fill="#4b5f64">browser</text>
+<rect x="250" y="20" width="420" height="250" rx="12" fill="#f6f8f8" stroke="#7f8f8c" stroke-dasharray="6 5"/>
+<text x="268" y="48" font-size="15" text-anchor="start" fill="#12262b" font-weight="600">Vercel: one web address</text>
+<rect x="430" y="68" width="210" height="76" rx="8" fill="#dce8fb" stroke="#1f62c4" stroke-width="1.5"/>
+<text x="535.0" y="103.0" font-size="17" text-anchor="middle" fill="#12262b" font-weight="600">React website</text>
+<text x="535.0" y="124.0" font-size="14" text-anchor="middle" fill="#4b5f64">shows the screens</text>
+<rect x="430" y="174" width="210" height="76" rx="8" fill="#d6ece7" stroke="#0b6f66" stroke-width="1.5"/>
+<text x="535.0" y="209.0" font-size="17" text-anchor="middle" fill="#12262b" font-weight="600">Odoo 20</text>
+<text x="535.0" y="230.0" font-size="14" text-anchor="middle" fill="#4b5f64">checks every request</text>
+<rect x="770" y="174" width="160" height="76" rx="8" fill="#ffe7ae" stroke="#93650a" stroke-width="1.5"/>
+<text x="850.0" y="209.0" font-size="17" text-anchor="middle" fill="#12262b" font-weight="600">PostgreSQL</text>
+<text x="850.0" y="230.0" font-size="14" text-anchor="middle" fill="#4b5f64">stores the data</text>
+<polyline points="160,145 300,145 300,106 428,106" fill="none" stroke="#12262b" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="300,145 300,212 428,212" fill="none" stroke="#12262b" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="642,212 768,212" fill="none" stroke="#12262b" stroke-width="1.8" marker-end="url(#a)" marker-start="url(#a)"/>
+<text x="365" y="98" font-size="14" text-anchor="middle" fill="#4b5f64">pages</text>
+<text x="365" y="204" font-size="14" text-anchor="middle" fill="#4b5f64">data requests</text>
+<text x="720" y="202" font-size="14" text-anchor="middle" fill="#4b5f64">SQL</text></svg>

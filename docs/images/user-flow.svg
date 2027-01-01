@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" role="img" font-family="Segoe UI, Helvetica, Arial, sans-serif"><title>User flow: a complaint goes from New to Assigned, In progress and Resolved</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#12262b"/></marker></defs><rect width="960" height="300" rx="10" fill="#fff"/><rect x="30" y="30" width="165" height="72" rx="8" fill="#eaeeed" stroke="#7f8f8c" stroke-width="1.5"/>
+<text x="112.5" y="63.0" font-size="17" text-anchor="middle" fill="#12262b" font-weight="600">Student</text>
+<text x="112.5" y="84.0" font-size="14" text-anchor="middle" fill="#4b5f64">reports a problem</text>
+<rect x="37" y="160" width="151" height="50" rx="25.0" fill="#fff" stroke="#f4722b" stroke-width="3"/>
+<text x="112.5" y="191.0" font-size="17" text-anchor="middle" fill="#12262b" font-weight="600">New</text>
+<polyline points="112.5,104 112.5,156" fill="none" stroke="#12262b" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="190,185 235,185 235,66 273,66" fill="none" stroke="#12262b" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="275" y="30" width="165" height="72" rx="8" fill="#eaeeed" stroke="#7f8f8c" stroke-width="1.5"/>
+<text x="357.5" y="63.0" font-size="17" text-anchor="middle" fill="#12262b" font-weight="600">Admin</text>
+<text x="357.5" y="84.0" font-size="14" text-anchor="middle" fill="#4b5f64">picks a staff member</text>
+<rect x="282" y="160" width="151" height="50" rx="25.0" fill="#fff" stroke="#1f7ae0" stroke-width="3"/>
+<text x="357.5" y="191.0" font-size="17" text-anchor="middle" fill="#12262b" font-weight="600">Assigned</text>
+<polyline points="357.5,104 357.5,156" fill="none" stroke="#12262b" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="435,185 480,185 480,66 518,66" fill="none" stroke="#12262b" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="520" y="30" width="165" height="72" rx="8" fill="#eaeeed" stroke="#7f8f8c" stroke-width="1.5"/>
+<text x="602.5" y="63.0" font-size="17" text-anchor="middle" fill="#12262b" font-weight="600">Staff</text>
+<text x="602.5" y="84.0" font-size="14" text-anchor="middle" fill="#4b5f64">starts the work</text>
+<rect x="527" y="160" width="151" height="50" rx="25.0" fill="#fff" stroke="#f0a500" stroke-width="3"/>
+<text x="602.5" y="191.0" font-size="17" text-anchor="middle" fill="#12262b" font-weight="600">In progress</text>
+<polyline points="602.5,104 602.5,156" fill="none" stroke="#12262b" stroke-width="1.8" marker-end="url(#a)"/>
+<polyline points="680,185 725,185 725,66 763,66" fill="none" stroke="#12262b" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="765" y="30" width="165" height="72" rx="8" fill="#eaeeed" stroke="#7f8f8c" stroke-width="1.5"/>
+<text x="847.5" y="63.0" font-size="17" text-anchor="middle" fill="#12262b" font-weight="600">Staff</text>
+<text x="847.5" y="84.0" font-size="14" text-anchor="middle" fill="#4b5f64">writes what was fixed</text>
+<rect x="772" y="160" width="151" height="50" rx="25.0" fill="#fff" stroke="#00b894" stroke-width="3"/>
+<text x="847.5" y="191.0" font-size="17" text-anchor="middle" fill="#12262b" font-weight="600">Resolved</text>
+<polyline points="847.5,104 847.5,156" fill="none" stroke="#12262b" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="480" y="262" font-size="15" text-anchor="middle" fill="#4b5f64">The student can follow every stage and comment at any time.</text></svg>
