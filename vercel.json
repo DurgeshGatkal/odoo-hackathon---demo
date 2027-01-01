@@ -1,0 +1,33 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["sin1"],
+  "services": {
+    "frontend": { "root": "campusfix-web/", "framework": "vite" },
+    "odoo": { "root": ".", "runtime": "container", "entrypoint": "deploy/vercel/Dockerfile" }
+  },
+  "rewrites": [
+    { "source": "/web/database", "destination": { "service": "frontend", "path": "/not-found" } },
+    { "source": "/web/database/(.*)", "destination": { "service": "frontend", "path": "/not-found" } },
+    { "source": "/xmlrpc/(.*)", "destination": { "service": "frontend", "path": "/not-found" } },
+    { "source": "/jsonrpc", "destination": { "service": "frontend", "path": "/not-found" } },
+    { "source": "/json/(.*)", "destination": { "service": "frontend", "path": "/not-found" } },
+    { "source": "/websocket", "destination": { "service": "frontend", "path": "/not-found" } },
+    { "source": "/login", "destination": { "service": "frontend", "path": "/index.html" } },
+    { "source": "/app", "destination": { "service": "frontend", "path": "/index.html" } },
+    { "source": "/app/(.*)", "destination": { "service": "frontend", "path": "/index.html" } },
+    { "source": "/", "destination": { "service": "frontend" } },
+    { "source": "/(index.html|favicon.svg|theme.js)", "destination": { "service": "frontend" } },
+    { "source": "/assets/(.*)", "destination": { "service": "frontend" } },
+    { "source": "/(.*)", "destination": { "service": "odoo" } }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ]
+}
