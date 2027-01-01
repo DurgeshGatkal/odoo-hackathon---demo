@@ -24,14 +24,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [signedOut, setSignedOut] = useState(false)
   const lastUid = useRef<number | null>(null)
 
+  // Raised by each check and login, so a slow older answer is ignored
+  const turn = useRef(0)
+
   const load = useCallback(async () => {
+    const mine = ++turn.current
     setStatus('loading')
     try {
       const found = await api.currentUser()
-      lastUid.current = found.uid
+      if (mine !== turn.current) return
+      if (found) lastUid.current = found.uid
       setUser(found)
       setStatus('ready')
     } catch (error) {
+      if (mine !== turn.current) return
       setStatus(error instanceof OdooError && error.type === 'session' ? 'ready' : 'offline')
     }
   }, [])
@@ -43,6 +49,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (email: string, password: string) => {
     const found = await api.login(email, password)
+    turn.current++
+    setStatus('ready')
     const same = lastUid.current === null || lastUid.current === found.uid
     lastUid.current = found.uid
     // Never show one person's cached data to the next

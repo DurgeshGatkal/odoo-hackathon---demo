@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { buildDomain } from './api'
 import { formatDuration, parseOdooDate, timeAgo } from './format'
-import { rpc, setSessionExpiredHandler } from './odoo'
+import { hasSession, rpc, setSessionExpiredHandler } from './odoo'
 
 const reply = (body: unknown, ok = true) => vi.stubGlobal('fetch', vi.fn(async () => ({ ok, status: ok ? 200 : 502, json: async () => body })))
 afterEach(() => vi.unstubAllGlobals())
@@ -33,6 +33,22 @@ describe('rpc', () => {
   it('reports an unreachable server', async () => {
     reply({}, false)
     await expect(rpc('/x')).rejects.toMatchObject({ type: 'network' })
+  })
+})
+
+describe('hasSession', () => {
+  const answer = (type: string, status: number) => vi.stubGlobal('fetch', vi.fn(async () => ({ type, status })))
+  it('is false when Odoo redirects to its login page', async () => {
+    answer('opaqueredirect', 0)
+    expect(await hasSession()).toBe(false)
+  })
+  it('is true when Odoo answers', async () => {
+    answer('basic', 200)
+    expect(await hasSession()).toBe(true)
+  })
+  it('fails when Odoo is down', async () => {
+    answer('basic', 502)
+    await expect(hasSession()).rejects.toMatchObject({ type: 'network' })
   })
 })
 

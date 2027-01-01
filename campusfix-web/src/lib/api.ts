@@ -1,4 +1,4 @@
-import { call, rpc } from './odoo'
+import { call, hasSession, rpc } from './odoo'
 import type { Category, Comment, Complaint, Domain, Priority, Role, Staff, State, User } from './types'
 
 const COMPLAINT = 'campusfix.complaint'
@@ -25,7 +25,9 @@ export async function login(email: string, password: string): Promise<User> {
   if (!info.uid) throw new Error('This account uses two-step login, which is only available in Odoo.')
   return toUser(info)
 }
-export const currentUser = async () => toUser(await rpc<SessionInfo>('/web/session/get_session_info'))
+export async function currentUser(): Promise<User | null> {
+  return (await hasSession()) ? toUser(await rpc<SessionInfo>('/web/session/get_session_info')) : null
+}
 export const logout = () => rpc<null>('/web/session/destroy')
 
 // ---- Complaints ----

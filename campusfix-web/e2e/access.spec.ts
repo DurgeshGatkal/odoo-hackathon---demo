@@ -32,6 +32,15 @@ test('Odoo refuses forbidden calls even without the interface', async ({ page })
   expect(await attempt('unlink', [[id]])).toBe('odoo.exceptions.AccessError')
 })
 
+test('login works even while the first session check is stuck', async ({ page }) => {
+  await page.route('**/campusfix/api/stats', async (route) => {
+    await new Promise((done) => setTimeout(done, 4000))
+    await route.fulfill({ status: 503 }).catch(() => {})
+  }, { times: 1 })
+  await loginAs(page, 'student')
+  await expect(page.getByRole('heading', { name: 'My complaints' })).toBeVisible()
+})
+
 test('login problems and ended sessions', async ({ page, context }) => {
   await page.goto('/app/complaints?state=new')
   await expect(page).toHaveURL(/\/login$/)

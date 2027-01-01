@@ -24,6 +24,21 @@ interface RpcReply<T> {
   error?: { code: number; message: string; data?: { name?: string; message?: string } }
 }
 
+const unreachable = () =>
+  new OdooError('Cannot reach the server. Check that Odoo is running, then try again.', 'network')
+
+/**
+ * Whether this browser has a live Odoo session. Uses a GET for logged-in users,
+ * which Odoo answers with a redirect to its login page for everyone else.
+ * A POST is not reliable here: Odoo refuses it before reading the body, and
+ * closing the connection that way can lose the reply.
+ */
+export async function hasSession(): Promise<boolean> {
+  const response = await fetch('/campusfix/api/stats', { redirect: 'manual' }).catch(() => null)
+  if (!response || response.status >= 500) throw unreachable()
+  return response.type !== 'opaqueredirect'
+}
+
 export async function rpc<T>(url: string, params: Record<string, unknown> = {}): Promise<T> {
   let reply: RpcReply<T>
   try {
@@ -36,7 +51,7 @@ export async function rpc<T>(url: string, params: Record<string, unknown> = {}):
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     reply = await response.json()
   } catch {
-    throw new OdooError('Cannot reach the server. Check that Odoo is running, then try again.', 'network')
+    throw unreachable()
   }
   if (reply.error) {
     const { code, data } = reply.error
