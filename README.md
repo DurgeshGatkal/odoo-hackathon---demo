@@ -112,3 +112,17 @@ sh deploy/setup.sh --with-demo    # leave out --with-demo for no sample users
 ```
 
 The setup replaces the default passwords before the site starts. Odoo's database manager is blocked.
+## Live site on Vercel
+
+https://campusfix-zeta-seven.vercel.app runs the whole project in one Vercel project:
+
+- `frontend`: the React site, built from `campusfix-web/`
+- `odoo`: Odoo 20 in a container, built from `deploy/vercel/Dockerfile`
+- PostgreSQL runs on Neon, in the same region (Singapore). Vercel gets its address and password from the `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD` and `PGDATABASE` environment variables.
+
+`vercel.json` decides which addresses go to React and which go to Odoo, and blocks Odoo's database manager.
+
+Container disks are not kept, so login sessions (`deploy/vercel/addons/session_db`) and attachments are stored in PostgreSQL. Scheduled jobs are off. After a quiet spell, the first visit takes a little longer while the container starts.
+
+Changing a model or a view also needs a module upgrade on the live database: run `odoo-bin -u campusfix_complaint --stop-after-init` with the same `PG...` variables set.
+
