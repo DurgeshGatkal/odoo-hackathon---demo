@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_root" name="CampusFix"
+              groups="group_student,group_staff,group_admin"/>
+    <menuitem id="menu_complaints" name="Complaints" parent="menu_root"
+              action="complaint_action" sequence="10"/>
+    <menuitem id="menu_dashboard" name="Dashboard" parent="menu_root"
+              action="dashboard_action" sequence="20" groups="group_admin"/>
+    <menuitem id="menu_categories" name="Categories" parent="menu_root"
+              action="category_action" sequence="30" groups="group_admin"/>
+</odoo>

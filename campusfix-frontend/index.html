@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusFix — Frontend</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <!-- Tab navigation -->
+    <nav aria-label="Main tabs" class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="dashboard" role="tab" aria-controls="dashboard-pane" tabindex="true">Dashboard</button>
+      <button class="tab-btn" data-tab="resolved" role="tab" aria-controls="resolved-pane" tabindex="true">Resolved Complaints</button>
+      <button class="tab-btn" data-tab="submit" role="tab" aria-controls="submit-pane" tabindex="true">Submit Complaint</button>
+      <button class="tab-btn" data-tab="detail" role="tab" aria-controls="detail-pane" tabindex="true">Complaint Detail</button>
+    </nav>
+
+    <!-- Tab content areas -->
+    <section class="tab-content">
+      <!-- Dashboard pane -->
+      <article id="dashboard-pane" class="tab-pane active" role="tabpanel" aria-labelledby="dashboard">
+        <header>
+          <h2>Dashboard</h2>
+        </header>
+        <div class="stats-grid">
+          <div class="stat-card open">
+            <h3>Open</h3>
+            <p class="stat-number" id="stat-open">0</p>
+          </div>
+          <div class="stat-card in-progress">
+            <h3>In Progress</h3>
+            <p class="stat-number" id="stat-in-progress">0</p>
+          </div>
+          <div class="stat-card resolved">
+            <h3>Resolved</h3>
+            <p class="stat-number" id="stat-resolved">0</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Resolved Complaints pane -->
+      <article id="resolved-pane" class="tab-pane" role="tabpanel" aria-labelledby="resolved">
+        <header>
+          <h2>Resolved Complaints</h2>
+        </header>
+        <p class="note">Loading complaints from backend...</p>
+        <div id="resolved-list" class="complaints-list"></div>
+      </article>
+
+      <!-- Submit Complaint pane -->
+      <article id="submit-pane" class="tab-pane" role="tabpanel" aria-labelledby="submit">
+        <header>
+          <h2>Submit a Complaint</h2>
+        </header>
+        <form id="complaint-form" novalidate>
+          <div class="form-group">
+            <label for="subject">Subject <span class="req">*</span></label>
+            <input type="text" id="subject" name="subject" required minlength="5" placeholder="What is the issue?">
+          </div>
+
+          <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="3" placeholder="Describe the issue in detail..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category" name="category">
+              <option value="">Select a category</option>
+              <!-- Options populated by JS or server -->
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="location">Location</label>
+            <input type="text" id="location" name="location" placeholder="Building and room number">
+          </div>
+
+          <button type="submit" class="btn-submit">Submit Report</button>
+        </form>
+      </article>
+
+      <!-- Complaint Detail pane -->
+      <article id="detail-pane" class="tab-pane" role="tabpanel" aria-labelledby="detail">
+        <header>
+          <h2>Complaint Detail</h2>
+          <p class="detail-status" id="detail-status">Select a complaint to view details.</p>
+        </header>
+        <div class="detail-panel" id="detail-panel">
+          <p class="placeholder">Select a complaint from the Resolved Complaints list or submit a new one.</p>
+        </div>
+        <section class="resolution-form" id="resolution-form" hidden>
+          <h3>Add Resolution Note</h3>
+          <p class="note">Only visible to staff and administrators.</p>
+          <form id="resolution-form-inner">
+            <div class="form-group">
+              <label for="resolution-note">Resolution Note</label>
+              <textarea id="resolution-note" name="resolution-note" rows="3" placeholder="Enter your resolution note..."></textarea>
+            </div>
+            <button type="submit" class="btn-submit">Save Resolution</button>
+          </form>
+        </section>
+      </article>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

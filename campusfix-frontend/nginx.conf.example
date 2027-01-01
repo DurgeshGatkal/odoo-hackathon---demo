@@ -1,0 +1,57 @@
+# — nginx.conf.example —
+# Reference configuration for serving campusfix-frontend and proxying
+# /campusfix/* to the existing Odoo instance (localhost:8069).
+# Do NOT modify the Odoo configuration or the campusfix_complaint module.
+# This is purely a web‑server routing layer in front of both.
+#
+# How to use:
+#   1. Save this file as nginx.conf.example inside your frontend folder.
+#   2. Apply it to your nginx install (e.g. sites-enabled/campusfix).
+#   3. Restart nginx.
+#   4. Open http://localhost in your browser.
+#
+# Notes:
+#   • The root ``root`` serves the static SPA (index.html, styles.css, app.js).
+#   • Anything starting with ``/campusfix`` is proxied straight to Odoo,
+#     preserving the Odoo session cookie and other headers.
+#   • No CORS or Odoo config changes are required — the proxy is the only
+#     layer needed per the "CampusFix — Technical Reference" §8.
+
+server {
+    listen 80;
+    server_name localhost;
+
+    # ── Serve the SPA static files ─────────────────────────────────────────
+    root C:/odoo-dev/campusfix-frontend;
+    index index.html;
+
+    # ── Proxy /campusfix/* to Odoo ─────────────────────────────────────────
+    # Paths like /campusfix/api/complaints, /campusfix/api/stats, etc.
+    # are forwarded to the Odoo backend unchanged.
+    location /campusfix/ {
+        proxy_pass http://localhost:8069/;
+
+        # Preserve the original Host header so Odoo sees the expected origin.
+        proxy_set_header Host $host;
+
+        # Pass the client’s cookie header so the Odoo session cookie
+        # (auth='user') is forwarded to the backend.
+        proxy_set_header Cookie $http_cookie;
+
+        # Forward real IP for logging / geo‑features (optional).
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+
+        # Do not rewrite redirects — let Odoo redirect to its own URLs if needed.
+        proxy_redirect off;
+    }
+
+    # ── Catch‑all: serve index.html for SPA routing ────────────────────────
+    #
+    # This ensures that deep links (e.g. /#/dashboard) work even though
+    # there is no server‑side router — the browser simply receives index.html
+    # and app.js takes over client‑side routing.
+    location / {
+        try_files $uri $uri/ /index.html =404;
+    }
+}

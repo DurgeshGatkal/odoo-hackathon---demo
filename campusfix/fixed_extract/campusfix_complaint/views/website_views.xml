@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="website_index">
+        <div style="font-size: 2rem; font-weight: bold; color: #e74c3c;">
+            CampusFix
+        </div>
+        <p style="color: #666; font-size: 1.1rem;">
+            Campus Complaint Tracking System
+        </p>
+
+        <p t-if="error" style="color: #c0392b; font-weight: bold;">
+            <t t-esc="error"/>
+        </p>
+
+        <div style="margin-top: 2rem;">
+            <strong>Total Complaints:</strong>
+            <span id="total" t-esc="sum(stats.values()) if stats else 0"/>
+            <br/>
+            <strong>Open:</strong>
+            <span id="open" t-esc="stats.get('new', 0) if stats else 0"/>
+            <br/>
+            <strong>In Progress:</strong>
+            <span id="assigned" t-esc="(stats.get('assigned', 0) + stats.get('in_progress', 0)) if stats else 0"/>
+            <br/>
+            <strong>Resolved:</strong>
+            <span id="resolved" t-esc="stats.get('resolved', 0) if stats else 0"/>
+        </div>
+        <hr/>
+
+        <strong>Recent Resolved Complaints:</strong>
+        <div style="background: #f8f9fa; padding: 1rem; border-radius: 4px; min-height: 200px;">
+            <div t-if="complaints">
+                <ul>
+                    <li t-foreach="complaints" t-as="c">
+                        <a t-attf-href="/campusfix/complaint/#{c.id}">
+                            <t t-esc="c.name"/> - <t t-esc="c.subject"/>
+                        </a>
+                        (<t t-esc="c.category_id.name"/>, <t t-esc="c.location"/>)
+                    </li>
+                </ul>
+            </div>
+            <p t-else="" style="color: #666; text-align: center; padding: 3rem;">
+                No resolved complaints yet.
+                <br/>
+                <small>Admin can create first complaint</small>
+            </p>
+        </div>
+
+        <hr/>
+        <strong>Submit a New Complaint</strong>
+        <form action="/campusfix/create_complaint" method="post" style="margin-top: 1rem;">
+            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+            <div style="margin-bottom: 0.5rem;">
+                <label>Subject</label><br/>
+                <input type="text" name="subject" required="required" minlength="5" style="width: 100%;"/>
+            </div>
+            <div style="margin-bottom: 0.5rem;">
+                <label>Description</label><br/>
+                <textarea name="description" style="width: 100%;"/>
+            </div>
+            <div style="margin-bottom: 0.5rem;">
+                <label>Category</label><br/>
+                <select name="category_id" required="required">
+                    <option t-foreach="categories" t-as="cat" t-att-value="cat.id" t-esc="cat.name"/>
+                </select>
+            </div>
+            <div style="margin-bottom: 0.5rem;">
+                <label>Location</label><br/>
+                <input type="text" name="location" required="required" style="width: 100%;"/>
+            </div>
+            <button type="submit" class="btn-primary">Submit Complaint</button>
+        </form>
+
+        <p style="margin-top: 2rem; color: #666; font-size: 0.9rem;">
+            <a href="/web#action=complaint_action" style="color: #2c3e61;">
+                View all complaints
+            </a>
+        </p>
+    </template>
+
+    <template id="website_complaint_detail">
+        <div style="padding: 2rem; background: #f8f9fa; border-radius: 8px; margin-bottom: 1rem;">
+            <strong>Subject:</strong> <span id="subject" t-esc="complaint.subject"/><br/>
+            <strong>Status:</strong> <span id="status" t-esc="dict(complaint._fields['state'].selection).get(complaint.state)"/><br/>
+            <strong>Category:</strong> <span id="category" t-esc="complaint.category_id.name"/><br/>
+            <strong>Location:</strong> <span id="location" t-esc="complaint.location"/><br/>
+            <strong>Created:</strong> <span id="created" t-esc="complaint.create_date"/><br/>
+            <strong>Description:</strong> <span id="description" t-esc="complaint.description"/><br/>
+            <div t-if="complaint.resolution_note">
+                <strong>Resolution Note:</strong> <span id="resolution_note" t-esc="complaint.resolution_note"/>
+            </div>
+        </div>
+
+        <div t-if="complaint.state == 'in_progress' and not request.env.user._is_public()"
+             style="margin-bottom: 1rem;">
+            <strong>Add Resolution Note</strong>
+            <form t-attf-action="/campusfix/add_resolution/#{complaint.id}" method="post">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <textarea name="resolution_note" required="required" style="width: 100%;"/>
+                <button type="submit" class="btn-primary">Mark Resolved</button>
+            </form>
+        </div>
+
+        <p style="color: #666; font-size: 0.9rem;">
+            <a href="/web#action=complaint_action" style="color: #2c3e61;">
+                Back to Complaint List
+            </a>
+        </p>
+    </template>
+</odoo>

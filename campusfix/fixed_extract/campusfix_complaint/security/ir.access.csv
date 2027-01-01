@@ -1,0 +1,6 @@
+id,name,model_id,group_id/id,operation,domain
+complaint_student,Student: own complaints,campusfix.complaint,campusfix_complaint.group_student,cr,"[('requester_id','=',user.id)]"
+complaint_staff,Staff: assigned complaints,campusfix.complaint,campusfix_complaint.group_staff,ru,"[('assigned_to','=',user.id)]"
+complaint_admin,Admin: all complaints,campusfix.complaint,campusfix_complaint.group_admin,crud,
+category_user,Users: read categories,campusfix.category,base.group_user,r,
+category_admin,Admin: manage categories,campusfix.category,campusfix_complaint.group_admin,crud,
