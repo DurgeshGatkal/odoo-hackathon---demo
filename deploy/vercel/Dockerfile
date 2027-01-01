@@ -19,9 +19,8 @@ RUN git init -q /opt/odoo && cd /opt/odoo \
 
 # python-ldap is skipped (no LDAP login here); psycopg2-binary needs no compiler
 RUN grep -viE '^(python-ldap|psycopg2)' /opt/odoo/requirements.txt > /tmp/requirements.txt \
- && pip install --no-cache-dir --only-binary=:all: --no-binary=ofxparse,vobject,pyusb,docopt,num2words \
-    -r /tmp/requirements.txt psycopg2-binary==2.9.9 phonenumbers \
- && python -m compileall -q /opt/odoo/odoo /opt/odoo/addons || true
+ && pip install --no-cache-dir --prefer-binary -r /tmp/requirements.txt psycopg2-binary==2.9.9 phonenumbers \
+ && (python -m compileall -q /opt/odoo/odoo /opt/odoo/addons || true)
 RUN python -c "import psycopg2, lxml, babel, werkzeug, sass, PIL"
 
 COPY deploy/vercel/odoo.conf deploy/vercel/start.sh /etc/odoo/
