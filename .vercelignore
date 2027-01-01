@@ -1,8 +1,8 @@
-docs
-campusfix/document
-campusfix-web/e2e
-backups
-odoo
-venv
-odoo.conf
-.env*
+/docs
+/campusfix/document
+/campusfix-web/e2e
+/backups
+/odoo
+/venv
+/odoo.conf
+/.env
