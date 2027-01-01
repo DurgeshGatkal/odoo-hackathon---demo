@@ -1,0 +1,86 @@
+import { expect, loginAs, logout, report, test } from './helpers'
+
+test('a complaint goes from new to resolved across all three roles', async ({ page }) => {
+  const subject = `Tap leaking ${Date.now()}`
+  await loginAs(page, 'student')
+  const url = await report(page, subject)
+  await expect(page.getByText('No one yet')).toBeVisible()
+  await page.getByLabel('Write a comment').first().fill('Please come before noon <script>alert(1)</script>')
+  await page.getByRole('button', { name: 'Send' }).click()
+  await expect(page.getByText('Please come before noon <script>')).toBeVisible()
+  await expect(page.getByLabel('Write a comment').first()).toHaveValue('')
+  await expect(page.getByRole('button', { name: 'Assign' })).toHaveCount(0)
+  await logout(page)
+
+  await loginAs(page, 'admin')
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
+  await page.goto(url)
+  await page.getByLabel('Staff member').selectOption({ label: 'Staff Member' })
+  await page.getByRole('button', { name: 'Assign' }).click()
+  await expect(page.getByRole('button', { name: 'Start work' })).toBeVisible()
+  await logout(page)
+
+  await loginAs(page, 'staff')
+  await page.getByRole('link', { name: subject }).click()
+  await page.getByRole('button', { name: 'Start work' }).click()
+  await expect(page.getByRole('button', { name: 'Mark as resolved' })).toBeDisabled()
+  await page.getByLabel('What did you fix?').fill('Replaced the washer.')
+  await page.getByRole('button', { name: 'Mark as resolved' }).click()
+  await expect(page.getByRole('heading', { name: 'What was fixed' })).toBeVisible()
+  await logout(page)
+
+  await loginAs(page, 'student')
+  await page.getByRole('button', { name: 'Resolved' }).click()
+  await page.getByRole('link', { name: subject }).click()
+  await expect(page.getByText('Replaced the washer.')).toBeVisible()
+  await page.goto('/')
+  await expect(page.getByText(subject)).toBeVisible()
+})
+
+test('the report form explains what is missing', async ({ page }) => {
+  await loginAs(page, 'student')
+  await page.goto('/app/complaints/new')
+  await page.getByLabel('What is wrong?').fill('ab')
+  await page.getByRole('button', { name: 'Send complaint' }).click()
+  await expect(page.getByText('Write at least 5 characters.')).toBeVisible()
+  await expect(page.getByText('Choose a category.')).toBeVisible()
+  await expect(page.getByLabel('What is wrong?')).toBeFocused()
+})
+
+test('search and filters', async ({ page }) => {
+  await loginAs(page, 'admin')
+  await page.goto('/app/complaints')
+  await page.getByLabel('Search complaints').fill('Wi-Fi')
+  await expect(page.getByRole('link', { name: /Wi-Fi keeps dropping/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Fan not working/ })).toHaveCount(0)
+  await expect(page).toHaveURL(/q=Wi-Fi/)
+  await page.reload()
+  await expect(page.getByLabel('Search complaints')).toHaveValue('Wi-Fi')
+  await page.getByLabel('Search complaints').fill('zzzz')
+  await page.getByRole('button', { name: 'Clear filters' }).click()
+  await expect(page.getByRole('link', { name: /Fan not working/ })).toBeVisible()
+  await expect(page).not.toHaveURL(/q=/)
+})
+
+test('admin manages categories', async ({ page }) => {
+  const name = `Lifts ${Date.now()}`
+  await loginAs(page, 'admin')
+  await page.goto('/app/categories')
+  await page.getByLabel('New category name').fill(name)
+  await page.getByRole('button', { name: 'Add' }).click()
+  await page.getByRole('button', { name: `Rename ${name}` }).click()
+  await page.getByLabel(`New name for ${name}`).fill(`${name} B`)
+  await page.getByRole('button', { name: 'Save' }).click()
+  await page.getByRole('button', { name: `Delete ${name} B` }).click()
+  await page.getByRole('button', { name: `Delete ${name} B` }).click()
+  await expect(page.getByText(`${name} B`)).toHaveCount(0)
+  // Names are unique, and Odoo says so
+  await page.getByLabel('New category name').fill('Water')
+  await page.getByRole('button', { name: 'Add' }).click()
+  await expect(page.getByRole('alert')).toContainText('already exists')
+  // A category in use cannot be deleted
+  await page.getByRole('button', { name: 'Delete Water' }).click()
+  await page.getByRole('button', { name: 'Delete Water' }).click()
+  await expect(page.getByRole('alert')).toHaveCount(2)
+  await expect(page.getByRole('button', { name: 'Keep' })).toBeVisible()
+})
